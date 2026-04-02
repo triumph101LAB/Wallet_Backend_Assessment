@@ -1,0 +1,28 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaServices } from 'apps/user-service/src/prisma.services';
+import { Observable } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
+
+interface WalletServiceGrpc {
+  createWallet(data: { userId: string }): Observable<any>;
+}
+@Injectable()
+export class UserService {
+
+constructor (private readonly prisma:PrismaServices){}
+
+  async createUser(data:{email:string; name:string}){
+    return this.prisma.user.create({
+      data:{
+        email:data.email,
+        name:data.name
+      }
+    })
+  }
+  async getUserById(id:string){
+    return this.prisma.user.findUnique({
+      where:{id},
+    })
+  }
+}
+

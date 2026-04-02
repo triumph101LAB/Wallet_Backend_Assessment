@@ -1,0 +1,75 @@
+import { Injectable,Inject,OnModuleInit,Logger } from '@nestjs/common';
+import { PrismaServices } from './prisma.services';
+import { RpcException } from '@nestjs/microservices';
+import { status } from '@grpc/grpc-js';
+import { ClientGrpc } from '@nestjs/microservices';
+import { firstValueFrom } from 'rxjs';
+import { UserService } from 'apps/user-service/src/user-service.service';
+
+interface UserServiceGrpc{
+  getUserById (data:{id:string}) :any;
+}
+
+@Injectable()
+export class WalletService  implements OnModuleInit{
+  private readonly logger = new Logger(UserService.name)
+ private userService! :UserServiceGrpc
+  constructor (private readonly prisma:PrismaServices,
+     
+    @Inject('USER_SERVICE') private readonly userClient:ClientGrpc
+  ){}
+   
+  onModuleInit() {
+    this.userService = this.userClient.getService<UserServiceGrpc>('UserService')
+  }
+  async createWallet(userId:string){
+      this.logger.log(`The wallet of user ${userId} is being created`)
+    const user = await firstValueFrom(
+      this.userService.getUserById({id:userId})
+    ).catch(() => {
+      throw new RpcException({
+        code:status.NOT_FOUND,
+        message:'User not found'
+      })
+    })
+    this.logger.log('Wallet created successfully')
+    return this.prisma.wallet.create({
+      data:{userId}
+    })
+  }
+
+  async getWallet(userId:string){
+    this.logger.log(`User's wallet returned`)
+    return this.prisma.wallet.findUnique({
+      where:{userId}
+    })
+  }
+
+  async creditWallet(userId:string, amount:number){
+    this.logger.lo
+    return this.prisma.wallet.update({
+      where:{userId},
+      data:{balance:{increment:amount}}
+    })
+  }
+
+  async debitWallet(userId:string, amount:number){
+    return this.prisma.$transaction(async (tx) =>{
+      const wallet = await tx.wallet.findUnique({where :{userId}});
+      if (!wallet) throw new RpcException({
+        code:status.NOT_FOUND,
+        mesaage:"User Not found"
+      })
+      if(wallet.balance.toNumber() <amount) throw new  RpcException({
+        code:status.FAILED_PRECONDITION,
+        message:'Insufficient balance'
+      })
+        
+      return tx.wallet.update({
+        where:{userId},
+        data:{balance:{decrement:amount}}
+      })  
+    })
+  }
+
+}
