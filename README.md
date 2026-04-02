@@ -1,98 +1,209 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Backend Assessment — Microservice Wallet System
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A microservice-based wallet system built with NestJS, gRPC, Prisma ORM, and PostgreSQL in a monorepo architecture.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
+## Project Setup
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+### Prerequisites
 
-## Project setup
+- Node.js v18+
+- PostgreSQL
+- npm
+
+### Installation
+
+1. Clone the repository
 
 ```bash
-$ npm install
+git clone <your-repo-url>
+cd backend-assessment
 ```
 
-## Compile and run the project
+2. Install dependencies
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
 ```
 
-## Run tests
+3. Create a `.env` file at the root of the project
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+DATABASE_URL="postgresql://postgres:yourpassword@localhost:5432/wallet_assessment?schema=public"
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+4. Generate Prisma client
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npx prisma generate
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+---
 
-## Resources
+## How to Run Migrations
 
-Check out a few resources that may come in handy when working with NestJS:
+```bash
+npx prisma migrate dev --name init
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+To open the database UI and inspect your tables:
 
-## Support
+```bash
+npx prisma studio
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+---
 
-## Stay in touch
+## How to Run Services
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+Open two separate terminals and run each service:
 
-## License
+**Terminal 1 — User Service**
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+```bash
+npm run start:user
+```
+
+**Terminal 2 — Wallet Service**
+
+```bash
+npm run start:wallet
+```
+
+| Service | Port |
+|---|---|
+| User Service | 5001 |
+| Wallet Service | 5002 |
+
+---
+
+## Example Requests
+
+This project uses **gRPC**, not REST. To test with Postman:
+
+1. Open Postman → **New → gRPC Request**
+2. Enter the service URL (`localhost:5001` or `localhost:5002`)
+3. Click the lock icon next to the URL and **disable TLS**
+4. Click **Select a .proto file** and import from `packages/proto/`
+5. Select a method from the dropdown and send your request
+
+---
+
+### User Service — `localhost:5001`
+
+**CreateUser**
+
+> Creates a new user. A wallet is automatically created for the user.
+
+```json
+{
+  "email": "john@example.com",
+  "name": "John Doe"
+}
+```
+
+Response:
+```json
+{
+  "id": "e2a3c1d4-...",
+  "email": "john@example.com",
+  "name": "John Doe",
+  "createdAt": "2026-04-02T12:00:00.000Z"
+}
+```
+
+---
+
+**GetUserById**
+
+> Fetches a user by their ID.
+
+```json
+{
+  "id": "e2a3c1d4-..."
+}
+```
+
+Response:
+```json
+{
+  "id": "e2a3c1d4-...",
+  "email": "john@example.com",
+  "name": "John Doe",
+  "createdAt": "2026-04-02T12:00:00.000Z"
+}
+```
+
+---
+
+### Wallet Service — `localhost:5002`
+
+**GetWallet**
+
+> Fetches the wallet for a user.
+
+```json
+{
+  "userId": "e2a3c1d4-..."
+}
+```
+
+Response:
+```json
+{
+  "id": "f3b4d2e5-...",
+  "userId": "e2a3c1d4-...",
+  "balance": 0,
+  "createdAt": "2026-04-02T12:00:00.000Z"
+}
+```
+
+---
+
+**CreditWallet**
+
+> Adds funds to a user's wallet.
+
+```json
+{
+  "userId": "e2a3c1d4-...",
+  "amount": 5000
+}
+```
+
+Response:
+```json
+{
+  "id": "f3b4d2e5-...",
+  "userId": "e2a3c1d4-...",
+  "balance": 5000,
+  "createdAt": "2026-04-02T12:00:00.000Z"
+}
+```
+
+---
+
+**DebitWallet**
+
+> Deducts funds from a user's wallet. Returns an error if balance is insufficient.
+
+```json
+{
+  "userId": "e2a3c1d4-...",
+  "amount": 2000
+}
+```
+
+Response:
+```json
+{
+  "id": "f3b4d2e5-...",
+  "userId": "e2a3c1d4-...",
+  "balance": 3000,
+  "createdAt": "2026-04-02T12:00:00.000Z"
+}
+```
+
+---
+
